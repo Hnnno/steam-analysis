@@ -92,6 +92,10 @@ def filter_by_preferences(
 ) -> pd.DataFrame:
     from steam_analysis.multivalue import contains_token
 
+    required = {"price", "average_playtime", "review_score", "valor_score", "genres"}
+    if df.empty or not required.issubset(df.columns):
+        return pd.DataFrame()
+
     work = df[
         (df["price"] <= max_price)
         & (df["average_playtime"] >= min_playtime_hours)

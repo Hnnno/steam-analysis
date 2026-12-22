@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import sqlite3
 from pathlib import Path
 
@@ -40,22 +41,23 @@ def load_games(db_path: Path | str = DB_PATH) -> pd.DataFrame:
     return query("SELECT * FROM games", db_path=db_path)
 
 
+def _ceil_bound(value: float) -> int:
+    if pd.isna(value) or value < 1:
+        return 1
+    return max(1, math.ceil(float(value)))
+
+
 def price_bounds(df: pd.DataFrame) -> tuple[int, int]:
     if df.empty or "price" not in df.columns or df["price"].dropna().empty:
         return 0, 1
-    minimum = 0
-    maximum = int(pd.to_numeric(df["price"], errors="coerce").max())
-    if pd.isna(maximum) or maximum < 1:
-        maximum = 1
-    return minimum, maximum
+    maximum = _ceil_bound(pd.to_numeric(df["price"], errors="coerce").max())
+    return 0, maximum
 
 
 def playtime_bounds(df: pd.DataFrame) -> tuple[int, int]:
     if df.empty or "average_playtime" not in df.columns or df["average_playtime"].dropna().empty:
         return 0, 1
-    maximum = int(pd.to_numeric(df["average_playtime"], errors="coerce").max())
-    if pd.isna(maximum) or maximum < 1:
-        maximum = 1
+    maximum = _ceil_bound(pd.to_numeric(df["average_playtime"], errors="coerce").max())
     return 0, maximum
 
 

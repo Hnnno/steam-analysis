@@ -4,6 +4,7 @@ from steam_analysis.filters import filter_games
 from steam_analysis.metrics import developer_ranking, genre_overview
 from steam_analysis.multivalue import (
     contains_any_token,
+    contains_token,
     explode_column,
     split_multi_value,
     unique_tokens,
@@ -26,6 +27,32 @@ def test_explode_column_creates_one_row_per_token():
     df = pd.DataFrame({"name": ["A", "B"], "genres": ["Action;Indie", "RPG"]})
     exploded = explode_column(df, "genres")
     assert list(exploded["genres"]) == ["Action", "Indie", "RPG"]
+
+
+def test_empty_genre_masks_are_boolean():
+    empty = pd.Series([], dtype=object, name="genres")
+    any_mask = contains_any_token(empty, ["Action"])
+    one_mask = contains_token(empty, "Action")
+    assert any_mask.dtype == bool
+    assert one_mask.dtype == bool
+    assert any_mask.empty
+    assert one_mask.empty
+
+
+def test_filter_games_with_genre_on_empty_catalog_returns_empty(clean_games):
+    empty = clean_games.iloc[0:0]
+    filtered = filter_games(
+        empty,
+        genres_sel=["Action"],
+        year_min=1990,
+        year_max=2020,
+        price_min=0,
+        price_max=100,
+        score_min=0,
+        min_ratings=0,
+        paid_only=False,
+    )
+    assert filtered.empty
 
 
 def test_genre_filter_includes_multigenre_games(clean_games):

@@ -50,8 +50,9 @@ def contains_any_token(
     """True si la fila contiene al menos uno de los tokens seleccionados."""
     wanted = {token.strip() for token in selected if str(token).strip()}
     if not wanted:
-        return pd.Series(True, index=series.index)
-    return series.apply(lambda value: bool(wanted.intersection(split_multi_value(value, sep=sep))))
+        return pd.Series(True, index=series.index, dtype=bool)
+    mask = series.map(lambda value: bool(wanted.intersection(split_multi_value(value, sep=sep))))
+    return mask.astype(bool)
 
 
 def contains_token(
@@ -62,5 +63,6 @@ def contains_token(
     """True si la fila contiene el token exacto."""
     needle = token.strip()
     if not needle:
-        return pd.Series(True, index=series.index)
-    return series.apply(lambda value: needle in split_multi_value(value, sep=sep))
+        return pd.Series(True, index=series.index, dtype=bool)
+    mask = series.map(lambda value: needle in split_multi_value(value, sep=sep))
+    return mask.astype(bool)
