@@ -1,12 +1,15 @@
-# Datos
-data/raw/
-data/clean/
+# Datos pesados: se versionan solo los .gitkeep
+data/raw/*
+!data/raw/.gitkeep
+data/clean/*
+!data/clean/.gitkeep
 *.csv
 *.csv.gz
 *.db
 
 # Imágenes generadas
-img/
+img/*
+!img/.gitkeep
 
 # Python
 __pycache__/
@@ -15,3 +18,5 @@ __pycache__/
 .ipynb_checkpoints/
 .env
 venv/
+.pytest_cache/
+.ruff_cache/
