@@ -6,11 +6,15 @@ import math
 import sqlite3
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from steam_analysis.paths import DB_PATH
 
 GAMES_TABLE = "games"
+# Ventana amplia para el slider de años: cubre el catálogo real y descarta valores absurdos.
+MIN_RELEASE_YEAR = 1970
+MAX_RELEASE_YEAR = 2100
 
 
 def database_has_games_table(db_path: Path | str = DB_PATH) -> bool:
@@ -41,30 +45,42 @@ def load_games(db_path: Path | str = DB_PATH) -> pd.DataFrame:
     return query("SELECT * FROM games", db_path=db_path)
 
 
+def _finite_numeric(series: pd.Series) -> pd.Series:
+    """Convierte a número y descarta NaN e infinitos, que romperían los sliders."""
+    values = pd.to_numeric(series, errors="coerce")
+    return values[np.isfinite(values)]
+
+
 def _ceil_bound(value: float) -> int:
-    if pd.isna(value) or value < 1:
+    if pd.isna(value) or not np.isfinite(value) or value < 1:
         return 1
     return max(1, math.ceil(float(value)))
 
 
 def price_bounds(df: pd.DataFrame) -> tuple[int, int]:
-    if df.empty or "price" not in df.columns or df["price"].dropna().empty:
+    if df.empty or "price" not in df.columns:
         return 0, 1
-    maximum = _ceil_bound(pd.to_numeric(df["price"], errors="coerce").max())
-    return 0, maximum
+    finite = _finite_numeric(df["price"])
+    if finite.empty:
+        return 0, 1
+    return 0, _ceil_bound(finite.max())
 
 
 def playtime_bounds(df: pd.DataFrame) -> tuple[int, int]:
-    if df.empty or "average_playtime" not in df.columns or df["average_playtime"].dropna().empty:
+    if df.empty or "average_playtime" not in df.columns:
         return 0, 1
-    maximum = _ceil_bound(pd.to_numeric(df["average_playtime"], errors="coerce").max())
-    return 0, maximum
+    finite = _finite_numeric(df["average_playtime"])
+    if finite.empty:
+        return 0, 1
+    return 0, _ceil_bound(finite.max())
 
 
 def year_bounds(df: pd.DataFrame) -> list[int]:
     if df.empty or "release_year" not in df.columns:
         return []
-    years = pd.to_numeric(df["release_year"], errors="coerce").dropna().astype(int)
+    years = _finite_numeric(df["release_year"])
+    years = years[(years >= MIN_RELEASE_YEAR) & (years <= MAX_RELEASE_YEAR)]
     if years.empty:
         return []
+    years = years.astype(int)
     return list(range(int(years.min()), int(years.max()) + 1))
