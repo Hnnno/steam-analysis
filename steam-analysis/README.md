@@ -8,6 +8,48 @@ El código vive en la subcarpeta `steam-analysis/` del repositorio `Hnnno/steam-
 
 ---
 
+## Demostración
+
+Capturas reales del dashboard Streamlit, tomadas con el dataset público [Steam Store Games](https://www.kaggle.com/datasets/nikdavis/steam-store-games) (27.075 juegos) después de ejecutar la limpieza y cargar `steam.db`.
+
+### Exploración del catálogo
+
+Vista principal con métricas del recorte activo (8.362 juegos de pago con al menos 50 reviews y score ≥ 60 %), scatter de precio vs horas promedio y ranking Top 20 por valor score.
+
+![Dashboard de exploración con métricas, scatter y Top 20 por valor score](docs/img/01-exploracion.webp)
+
+### Filtros aplicados
+
+Misma vista con género **Action** y review score mínimo **80 %**. El recorte baja a 2.140 juegos y se actualizan el scatter, el Top 20 y la tabla.
+
+![Exploración filtrada por género Action y review score mínimo 80 %](docs/img/02-filtros-action.webp)
+
+### Detalle de juego y Steam API
+
+Ficha de Counter-Strike: métricas del dataset, consulta en vivo a la Steam API (precio actual, Metacritic e imagen), comparativa de precio dataset vs Steam y radar frente al promedio del catálogo filtrado.
+
+![Detalle de Counter-Strike con datos de Steam, comparativa de precio y radar](docs/img/03-detalle-juego.webp)
+
+### Recomendador
+
+Recomendaciones por similitud coseno a partir de Counter-Strike. El gráfico y la tabla listan títulos cercanos en género, precio, playtime y review score.
+
+![Recomendador con juegos similares a Counter-Strike](docs/img/04-recomendador.webp)
+
+### Evolución histórica
+
+Lanzamientos por año, review score promedio y precio promedio de juegos de pago, con la tabla de evolución del catálogo.
+
+![Evolución histórica de lanzamientos, reviews y precios en Steam](docs/img/05-evolucion.webp)
+
+### Comparativa entre géneros
+
+Barras de review score promedio por género (los juegos multigénero suman en cada uno) y tabla con precio, playtime, horas por dólar y valor score.
+
+![Comparativa de géneros por review score promedio](docs/img/06-generos.webp)
+
+---
+
 ## Metas del proyecto
 
 Estado actual: **v4 implementada** (pipeline, análisis, dashboard, Steam API y recomendador). El deploy público depende de generar `steam.db` y configurar Streamlit Cloud como se indica más abajo.
@@ -62,6 +104,7 @@ steam-analysis/                 # raíz del repo
 │   │   └── 02_analysis.ipynb
 │   ├── steam_analysis/         # limpieza, métricas, API y recomendador
 │   ├── tests/                  # pytest con fixtures sintéticos
+│   ├── docs/img/               # capturas de demostración del dashboard
 │   ├── img/                    # gráficos exportados
 │   ├── app.py                  # dashboard Streamlit
 │   ├── requirements.txt
